@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Dosage Assistant</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+<section class="header-todolist" style="height: 100vh;">
+  <div class="chat-container">
+
+    <a href="index.html">
+      <div class="exittodo">
+        <i class="fa-solid fa-arrow-left"></i>
+      </div>
+    </a>
+
+    <div class="main-todo">
+
+      <h1>Today</h1>
+
+      <div class="tasks-container"></div>
+
+      <!-- زر الإضافة -->
+      <button id="add-btn">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<!-- ⭐ MODAL -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+
+    <span class="close" onclick="closeModal()">&times;</span>
+
+    <h2>إضافة دواء 💊</h2>
+
+    <input type="text" id="medName" placeholder="اسم الدواء"><br><br>
+    <input type="text" id="medDose" placeholder="الجرعة"><br><br>
+    <input type="time" id="medTime"><br><br>
+
+    <button onclick="addMedicine()">حفظ</button>
+
+  </div>
+</div>
+
+<script>
+// فتح وإغلاق النافذة
+function openModal(){
+  document.getElementById("modal").style.display = "block";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display = "none";
+}
+
+// زر +
+const addBtn = document.getElementById("add-btn");
+const tasksContainer = document.querySelector(".tasks-container");
+
+addBtn.addEventListener("click", openModal);
+
+// checkbox
+function toggleComplete(checkbox){
+  const task = checkbox.closest(".check");
+  task.classList.toggle("completed");
+  saveTasks();
+}
+
+// إضافة دواء
+function addMedicine(){
+
+  const name = document.getElementById("medName").value;
+  const dose = document.getElementById("medDose").value;
+  const time = document.getElementById("medTime").value;
+
+  if(name === "" || dose === "" || time === ""){
+    alert("من فضلك املئي كل الحقول");
+    return;
+  }
+
+  const taskDiv = document.createElement("div");
+  taskDiv.className = "check";
+
+  const label = document.createElement("label");
+  label.className = "custom-checkbox";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.addEventListener("change", () => toggleComplete(checkbox));
+
+  const span = document.createElement("span");
+  span.className = "checkmark";
+
+  label.append(checkbox, span);
+
+  const text = document.createElement("div");
+  text.className = "texts-todo";
+  text.innerHTML = `
+    <strong>${name}</strong><br>
+    الجرعة: ${dose}<br>
+    الوقت: ${time}
+  `;
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.className = "delete-btn";
+  deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+
+  deleteBtn.addEventListener("click", () => {
+    taskDiv.remove();
+    saveTasks();
+  });
+
+  taskDiv.append(label, text, deleteBtn);
+  tasksContainer.appendChild(taskDiv);
+
+  closeModal();
+  clearInputs();
+  saveTasks();
+}
+
+// تنظيف الحقول
+function clearInputs(){
+  document.getElementById("medName").value = "";
+  document.getElementById("medDose").value = "";
+  document.getElementById("medTime").value = "";
+}
+
+// حفظ البيانات
+function saveTasks(){
+  const tasks = [];
+
+  document.querySelectorAll(".check").forEach(task => {
+
+    const textDiv = task.querySelector(".texts-todo");
+
+    tasks.push({
+      text: textDiv.innerHTML,
+      completed: task.classList.contains("completed")
+    });
+
+  });
+
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// تحميل البيانات
+function loadTasks(){
+  const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  tasks.forEach(t => {
+
+    const taskDiv = document.createElement("div");
+    taskDiv.className = "check";
+
+    const label = document.createElement("label");
+    label.className = "custom-checkbox";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+
+    const span = document.createElement("span");
+    span.className = "checkmark";
+
+    checkbox.addEventListener("change", () => toggleComplete(checkbox));
+
+    label.append(checkbox, span);
+
+    const text = document.createElement("div");
+    text.className = "texts-todo";
+    text.innerHTML = t.text;
+
+    if(t.completed){
+      taskDiv.classList.add("completed");
+      checkbox.checked = true;
+    }
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete-btn";
+    deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+
+    deleteBtn.addEventListener("click", () => {
+      taskDiv.remove();
+      saveTasks();
+    });
+
+    taskDiv.append(label, text, deleteBtn);
+    tasksContainer.appendChild(taskDiv);
+
+  });
+}
+
+window.onload = loadTasks;
+
+</script>
+
+</body>
+</html>
